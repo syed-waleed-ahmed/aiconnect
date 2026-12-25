@@ -11,9 +11,11 @@ import {
   RULE_MERGED_AT,
 } from './modelDisclosure.mjs';
 
-const TEMPLATE = readFileSync(new URL('../PULL_REQUEST_TEMPLATE.md', import.meta.url), 'utf8');
+// Reads a file with \n line ends, as the tests match and replace it: Git for Windows checks files out with CRLF.
+const readText = (path) => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const TEMPLATE = readText('../PULL_REQUEST_TEMPLATE.md');
 const FORMS = ['bug_report', 'feature_request', 'guard_report']
-  .map((name) => readFileSync(new URL(`../ISSUE_TEMPLATE/${name}.yml`, import.meta.url), 'utf8'));
+  .map((name) => readText(`../ISSUE_TEMPLATE/${name}.yml`));
 const CONTRIBUTING = 'https://github.com/tensorpass/aiconnect/blob/main/CONTRIBUTING.md';
 
 // The template with its Models line answered: a one line answer on the label's line, a longer one under it.
