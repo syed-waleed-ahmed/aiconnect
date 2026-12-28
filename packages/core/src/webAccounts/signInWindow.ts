@@ -122,33 +122,28 @@ export interface WindowMark {
   expiresAt: number;
 }
 
-export interface AnswerOptions {
-  // Whether the sign in takes an answer that carries no `state`, which only OpenRouter sends.
-  allowStateless?: boolean;
-}
-
-// The answer of the sign in that expects `state`, when the page's address carries it. TensorPass returns
+// The answer of the pending sign in, when the page's address carries it. TensorPass returns
 // the state with the code or the error. OpenRouter's docs leave the state out of a refusal only, yet its
 // code came back alone on 16 November 2026, as the demo's end to end test plays it. Such an answer is taken
 // only while an OpenRouter sign in marked less than SIGN_IN_WAIT_MS ago waits, since only its verifier
 // trades a code.
-export function answerIn(address: string, state: string, options: AnswerOptions = {}): SignInResult | null {
-  const params = new URL(address).searchParams;
-  const code = params.get('code');
-  const error = params.get('error');
-  const returned = params.get('state');
-  const matched = returned === state || (!returned && Boolean(options.allowStateless));
-  if (matched && (code || error)) {
-    return { state, ...(code ? { code } : {}), ...(error ? { error } : {}) };
-  }
-  return null;
-}
-
 export function pendingAnswer(
   address: string,
   pending: { state: string; account: WebAccountId } | null,
 ): SignInResult | null {
-  return pending ? answerIn(address, pending.state, { allowStateless: pending.account === 'openrouter' }) : null;
+  if (!pending) {
+    return null;
+  }
+  const { state, account } = pending;
+  const params = new URL(address).searchParams;
+  const code = params.get('code');
+  const error = params.get('error');
+  const returned = params.get('state');
+  const matched = returned === state || (!returned && account === 'openrouter');
+  if (matched && (code || error)) {
+    return { state, ...(code ? { code } : {}), ...(error ? { error } : {}) };
+  }
+  return null;
 }
 
 function isResult(data: unknown): data is SignInResult & { type: string } {
