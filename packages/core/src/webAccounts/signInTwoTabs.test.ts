@@ -59,3 +59,12 @@ test('a tab the visitor closes during its sign in keeps the sign in another tab 
   await until(kept.changes, 'connected');
   assert.equal(kept.store.read()?.account, 'openrouter');
 });
+
+test('an OpenRouter code without a state returns to its tab when a TensorPass sign in started after it', async () => {
+  const router = await signInFromNewTab('openrouter');
+  await signInFromNewTab('tensorpass');
+  openWindow(`${ORIGIN}/books?code=code-1`);
+  assert.equal(source().web.takeCallback(), 'window', 'the popup hands its answer back');
+  await until(router.changes, 'connected');
+  assert.equal(router.store.read()?.account, 'openrouter');
+});

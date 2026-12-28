@@ -351,7 +351,7 @@ test('a state-less callback does not intercept a TensorPass sign in, and returns
   const opener = source();
   await opener.web.signIn('tensorpass');
   const state = new URL(browser.popups[0].location.href).searchParams.get('state')!;
-  assert.equal(windowMark(location.href)?.account, 'tensorpass');
+  assert.equal(windowMark(`${ORIGIN}/?state=${state}`)?.account, 'tensorpass');
 
   location.href = `${ORIGIN}/?error=access_denied`;
   assert.equal(isSignInReturn(location.href), false);
