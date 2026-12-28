@@ -351,7 +351,8 @@ test('a state-less callback does not intercept a TensorPass sign in, and returns
   const opener = source();
   await opener.web.signIn('tensorpass');
   const state = new URL(browser.popups[0].location.href).searchParams.get('state')!;
-  assert.equal(windowMark(location.href)?.account, 'tensorpass');
+  const answered = `${ORIGIN}/?code=code-6&state=${state}`;
+  assert.equal(windowMark(answered)?.account, 'tensorpass');
 
   location.href = `${ORIGIN}/?error=access_denied`;
   assert.equal(isSignInReturn(location.href), false);
@@ -359,10 +360,10 @@ test('a state-less callback does not intercept a TensorPass sign in, and returns
   assert.equal(finishSignIn(), 'none');
   assert.equal(opener.web.state().status, 'signingIn');
 
-  location.href = `${ORIGIN}/?code=code-6&state=${state}`;
+  location.href = answered;
   assert.equal(isSignInReturn(location.href), true);
   assert.equal(finishSignIn(), 'window');
-  assert.equal(localStorage.getItem('aiconnect:sign-in-window'), null);
+  assert.equal(windowMark(answered), null);
   await until(opener.changes, 'connected');
 
   location.href = `${ORIGIN}/?code=PROMO20`;

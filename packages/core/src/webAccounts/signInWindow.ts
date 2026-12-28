@@ -23,7 +23,7 @@ const MESSAGE_TYPE = 'aiconnect:sign-in';
 // The state of the sign in whose popup is open, in localStorage, which the popup shares with its opener.
 const WINDOW_MARK = 'aiconnect:sign-in-window';
 // Every tab of the site shares that storage and may wait for a popup of its own, so a mark is kept under its state.
-// The latest mark is kept under the plain key too, for an answer that comes back without its state.
+// The latest OpenRouter mark is kept under the plain key too, since its code may come back without the state.
 const markKey = (state: string | null) => (state ? `${WINDOW_MARK}:${state}` : WINDOW_MARK);
 // How long a sign in waits for its answer before it expires.
 export const SIGN_IN_WAIT_MS = 10 * 60_000;
@@ -178,7 +178,9 @@ function freshEntry<T extends { state: string }>(storage: () => Storage, key: st
 
 export function markWindow({ state, account }: { state: string; account: WebAccountId }, now = Date.now()): void {
   keepEntry(() => localStorage, markKey(state), { state, account }, now);
-  keepEntry(() => localStorage, WINDOW_MARK, { state, account }, now);
+  if (account === 'openrouter') {
+    keepEntry(() => localStorage, WINDOW_MARK, { state, account }, now);
+  }
 }
 
 // Clears the mark of the sign in that expects `state`. The latest mark stays when another tab's sign in wrote it.
@@ -190,7 +192,7 @@ export function unmarkWindow(state: string): void {
 }
 
 // The popup sign in this origin marked less than SIGN_IN_WAIT_MS ago that `address` may answer, if any: the one of
-// the state it carries, or the latest when it carries none.
+// the state it carries, or the latest OpenRouter one when it carries none.
 export function windowMark(address: string, now = Date.now()): WindowMark | null {
   return freshEntry<WindowMark>(() => localStorage, markKey(new URL(address).searchParams.get('state')), now);
 }
